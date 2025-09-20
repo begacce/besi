@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İlan Düzenle - Besisat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-area">
+      <img src="images/logo.png" alt="Besisat Logo">
+      <div class="site-info">
+        <h1>Besisat</h1>
+        <p class="tagline">Türkiye'nin Dijital Hayvan Pazarı</p>
+      </div>
+    </a>
+    <nav>
+      <a href="ilanlar.html">İlanlar</a>
+      <a href="profil.html">Profil</a>
+      <a href="ilan-ekle.html">İlan Ekle</a>
+    </nav>
+  </header>
+
+  <main class="form-section">
+    <h2>İlanı Düzenle</h2>
+    <form id="editForm" class="edit-form">
+      <input type="text" id="editType" placeholder="Hayvan Türü" required />
+      <select id="editGender" required>
+        <option value="Erkek">Erkek</option>
+        <option value="Dişi">Dişi</option>
+      </select>
+      <input type="number" id="editAge" placeholder="Yaş (ay)" required />
+      <input type="number" id="editPrice" placeholder="Fiyat (₺)" required />
+      <textarea id="editDesc" placeholder="Açıklama" required></textarea>
+      <button type="submit" class="btn">Kaydet</button>
+    </form>
+    <p id="editMessage"></p>
+  </main>
+
+  <footer>
+    <p>📧 info@besisat.com | 📍 İstanbul, Türkiye</p>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const index = parseInt(localStorage.getItem("editAdIndex"));
+      const staticCount = 3; // sabit ilan sayısı
+      const ads = JSON.parse(localStorage.getItem("ads") || "[]");
+      const userIndex = index - staticCount;
+
+      if (userIndex < 0 || userIndex >= ads.length) {
+        document.getElementById("editForm").style.display = "none";
+        document.getElementById("editMessage").textContent = "Düzenlenecek ilan bulunamadı.";
+        return;
+      }
+
+      const ad = ads[userIndex];
+      document.getElementById("editType").value = ad.type;
+      document.getElementById("editGender").value = ad.gender;
+      document.getElementById("editAge").value = ad.age;
+      document.getElementById("editPrice").value = ad.price;
+      document.getElementById("editDesc").value = ad.description;
+
+      document.getElementById("editForm").addEventListener("submit", e => {
+        e.preventDefault();
+
+        ad.type = document.getElementById("editType").value.trim();
+        ad.gender = document.getElementById("editGender").value;
+        ad.age = parseInt(document.getElementById("editAge").value);
+        ad.price = parseInt(document.getElementById("editPrice").value);
+        ad.description = document.getElementById("editDesc").value.trim();
+
+        ads[userIndex] = ad;
+        localStorage.setItem("ads", JSON.stringify(ads));
+        document.getElementById("editMessage").textContent = "İlan başarıyla güncellendi!";
+        setTimeout(() => {
+          window.location.href = "profil.html";
+        }, 1500);
+      });
+    });
+  </script>
+
+</body>
+</html>

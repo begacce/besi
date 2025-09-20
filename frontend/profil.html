@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profilim - Besisat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-area">
+      <img src="images/logo.png" alt="Besisat Logo">
+      <div class="site-info">
+        <h1>Besisat</h1>
+        <p class="tagline">Türkiye'nin Dijital Hayvan Pazarı</p>
+      </div>
+    </a>
+    <nav>
+      <a href="ilanlar.html">İlanlar</a>
+      <a href="profil.html" class="active">Profil</a>
+      <a href="ilan-ekle.html">İlan Ekle</a>
+      <button id="logoutBtn" class="btn secondary">Çıkış Yap</button>
+    </nav>
+  </header>
+
+  <main class="profile-layout">
+    <div class="profile-info">
+      <h2>Profil Bilgilerim</h2>
+      <p><strong>Ad Soyad:</strong> <span id="profileName">Bekır</span></p>
+      <p><strong>Telefon:</strong> <span id="profilePhone">05xx xxx xx xx</span></p>
+      <p><strong>E-posta:</strong> <span id="profileEmail">-</span></p>
+
+      <a href="ilan-ekle.html" class="btn" style="margin: 20px 0; display: inline-block;">Yeni İlan Ekle</a>
+
+      <button id="toggleEditBtn" class="btn">Profili Düzenle</button>
+
+      <div id="editSection" style="display: none; margin-top: 20px;">
+        <h3>Bilgileri Güncelle</h3>
+        <form id="editProfileForm">
+          <input type="text" id="editName" placeholder="Ad Soyad" required />
+          <input type="tel" id="editPhone" placeholder="Telefon (05xx xxx xx xx)" required pattern="^05\\d{2}\\s?\\d{3}\\s?\\d{2}\\s?\\d{2}$" />
+          <input type="email" id="editEmail" placeholder="E-posta (isteğe bağlı)" />
+          <input type="password" id="editPassword" placeholder="Yeni Şifre" required />
+          <button type="submit" class="btn">Kaydet</button>
+        </form>
+        <p id="editMessage"></p>
+      </div>
+    </div>
+
+    <div class="profile-ads">
+      <h3>İlanlarım</h3>
+      <div id="myAds" class="ad-list">
+        <!-- Kullanıcının ilanları buraya gelecek -->
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>📧 info@besisat.com | 📍 İstanbul, Türkiye</p>
+    <div class="social-icons">
+      <a href="https://facebook.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook" /></a>
+      <a href="https://twitter.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter" /></a>
+      <a href="https://instagram.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733558.png" alt="Instagram" /></a>
+      <a href="https://linkedin.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733561.png" alt="LinkedIn" /></a>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const isLoggedIn = sessionStorage.getItem("loggedIn") === "true";
+      if (!isLoggedIn) {
+        window.location.href = "login.html";
+      }
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        sessionStorage.clear();
+        location.reload();
+      });
+
+      document.getElementById("toggleEditBtn").addEventListener("click", () => {
+        const section = document.getElementById("editSection");
+        section.style.display = section.style.display === "none" ? "block" : "none";
+      });
+
+      document.getElementById("editProfileForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById("editName").value.trim();
+        const phone = document.getElementById("editPhone").value.trim().replace(/\s+/g, '');
+        const email = document.getElementById("editEmail").value.trim();
+        const password = document.getElementById("editPassword").value;
+
+        if (!/^05\d{9}$/.test(phone)) {
+          document.getElementById("editMessage").textContent = "Geçerli bir telefon numarası girin.";
+          return;
+        }
+
+        document.getElementById("profileName").textContent = name;
+        document.getElementById("profilePhone").textContent = phone;
+        document.getElementById("profileEmail").textContent = email || "-";
+
+        document.getElementById("editMessage").textContent = "Profil güncellendi!";
+        document.getElementById("editSection").style.display = "none";
+      });
+
+      // İlanları göster
+      const myAds = JSON.parse(localStorage.getItem("ads") || "[]");
+      const adContainer = document.getElementById("myAds");
+
+      if (myAds.length === 0) {
+        adContainer.innerHTML = "<p>Henüz bir ilan eklemediniz.</p>";
+      } else {
+        myAds.forEach(ad => {
+          const card = document.createElement("div");
+          card.className = "ad-card";
+          card.innerHTML = `
+            <img src="${ad.image}" alt="${ad.type}" />
+            <h4>${ad.type} - ${ad.gender}</h4>
+            <p>${ad.description}</p>
+            <p><strong>Yaş:</strong> ${ad.age} ay</p>
+            <p><strong>Fiyat:</strong> ₺${parseInt(ad.price).toLocaleString()}</p>
+          `;
+          adContainer.appendChild(card);
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

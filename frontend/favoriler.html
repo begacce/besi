@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Favorilerim - Besisat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-area">
+      <img src="images/logo.png" alt="Besisat Logo">
+      <div class="site-info">
+        <h1>Besisat</h1>
+        <p class="tagline">Türkiye'nin Dijital Hayvan Pazarı</p>
+      </div>
+    </a>
+    <nav>
+      <a href="ilanlar.html">İlanlar</a>
+      <a href="profil.html">Profil</a>
+      <a href="ilan-ekle.html">İlan Ekle</a>
+      <a href="favoriler.html" class="active">Favorilerim</a>
+      <button id="logoutBtn" class="btn secondary">Çıkış Yap</button>
+    </nav>
+  </header>
+
+  <main class="form-section">
+    <h2>Favori İlanlarım</h2>
+    <div id="favoriteList" class="ad-list">
+      <!-- Favori ilanlar buraya gelecek -->
+    </div>
+  </main>
+
+  <footer>
+    <p>📧 info@besisat.com | 📍 İstanbul, Türkiye</p>
+    <div class="social-icons">
+      <a href="https://facebook.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook" /></a>
+      <a href="https://twitter.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter" /></a>
+      <a href="https://instagram.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733558.png" alt="Instagram" /></a>
+      <a href="https://linkedin.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733561.png" alt="LinkedIn" /></a>
+    </div>
+  </footer>
+
+  <script>
+    // Giriş yapılmamışsa yönlendir
+    document.addEventListener("DOMContentLoaded", () => {
+      const isLoggedIn = sessionStorage.getItem("loggedIn") === "true";
+      if (!isLoggedIn) {
+        window.location.href = "login.html";
+      }
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        sessionStorage.clear();
+        location.reload();
+      });
+    });
+  </script>
+
+  <script src="favoriler.js"></script>
+</body>
+</html>

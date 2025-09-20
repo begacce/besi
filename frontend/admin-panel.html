@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yönetici Paneli - Besisat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-area">
+      <img src="images/logo.png" alt="Besisat Logo">
+      <div class="site-info">
+        <h1>Besisat</h1>
+        <p class="tagline">Yönetici Paneli</p>
+      </div>
+    </a>
+    <nav>
+      <a href="ilanlar.html">İlanlar</a>
+      <a href="profil.html">Profil</a>
+      <a href="favoriler.html">Favorilerim</a>
+    </nav>
+  </header>
+
+  <main class="form-section">
+    <h2>Genel İstatistikler</h2>
+    <ul id="statsList">
+      <!-- İstatistikler buraya gelecek -->
+    </ul>
+
+    <h3>Gönderilen Mesajlar</h3>
+    <div id="messageList" class="message-list">
+      <!-- Mesajlar buraya gelecek -->
+    </div>
+  </main>
+
+  <footer>
+    <p>📧 admin@besisat.com | 📍 Yönetici Girişi</p>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const staticCount = 3;
+      const ads = JSON.parse(localStorage.getItem("ads") || "[]");
+      const favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+      const messages = JSON.parse(localStorage.getItem("messages") || "[]");
+
+      const statsList = document.getElementById("statsList");
+      statsList.innerHTML = `
+        <li><strong>Toplam İlan:</strong> ${staticCount + ads.length}</li>
+        <li><strong>Kullanıcı İlanları:</strong> ${ads.length}</li>
+        <li><strong>Favori İlanlar:</strong> ${favorites.length}</li>
+        <li><strong>Gönderilen Mesajlar:</strong> ${messages.length}</li>
+      `;
+
+      const messageList = document.getElementById("messageList");
+      if (messages.length === 0) {
+        messageList.innerHTML = "<p>Henüz mesaj gönderilmemiş.</p>";
+      } else {
+        messages.forEach(msg => {
+          const card = document.createElement("div");
+          card.className = "message-card";
+          card.innerHTML = `
+            <p><strong>İlan:</strong> ${msg.adTitle}</p>
+            <p><strong>Mesaj:</strong> ${msg.message}</p>
+            <p><em>${msg.date}</em></p>
+          `;
+          messageList.appendChild(card);
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

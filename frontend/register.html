@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kayıt Ol - Besisat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-area">
+      <img src="images/logo.png" alt="Besisat Logo">
+      <div class="site-info">
+        <h1>Besisat</h1>
+        <p class="tagline">Türkiye'nin Dijital Hayvan Pazarı</p>
+      </div>
+    </a>
+    <nav>
+      <a href="ilanlar.html">İlanlar</a>
+      <a href="login.html" id="loginLink">Giriş</a>
+      <a href="register.html" class="active" id="registerLink">Kayıt</a>
+      <a href="profil.html">Profil</a>
+      <a class="download-btn" href="#">İndir</a>
+    </nav>
+  </header>
+
+  <main class="form-section">
+    <h2>Kayıt Ol</h2>
+    <form id="registerForm">
+      <input type="text" id="name" placeholder="Ad Soyad" required />
+
+      <!-- Telefon numarası zorunlu -->
+      <input type="tel" id="phone" placeholder="Telefon Numaranız (05xx xxx xx xx)" required pattern="^05\d{2}\s?\d{3}\s?\d{2}\s?\d{2}$" />
+
+      <!-- E-posta opsiyonel -->
+      <input type="email" id="email" placeholder="E-posta (isteğe bağlı)" />
+
+      <input type="password" id="password" placeholder="Şifre" required />
+      <button type="submit" class="btn">Kayıt Ol</button>
+    </form>
+    <p id="registerMessage"></p>
+
+    <div class="register-prompt">
+      <p>Zaten hesabınız var mı?</p>
+      <a href="login.html" class="btn secondary">Giriş Yap</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>📧 info@besisat.com | 📍 İstanbul, Türkiye</p>
+    <div class="social-icons">
+      <a href="https://facebook.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook" /></a>
+      <a href="https://twitter.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter" /></a>
+      <a href="https://instagram.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733558.png" alt="Instagram" /></a>
+      <a href="https://linkedin.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733561.png" alt="LinkedIn" /></a>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const isLoggedIn = sessionStorage.getItem("loggedIn") === "true";
+      if (isLoggedIn) {
+        window.location.href = "profil.html";
+      }
+    });
+  </script>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim().replace(/\s+/g, '');
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!/^05\d{9}$/.test(phone)) {
+        document.getElementById("registerMessage").textContent = "Lütfen geçerli bir telefon numarası girin.";
+        return;
+      }
+
+      // Kayıt işlemi burada yapılır (örneğin API'ye gönderilir)
+      document.getElementById("registerMessage").textContent = "Kayıt başarılı!";
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Besisat - Dijital Hayvan Pazarı</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo-area">
+    <img src="images/logo.png" alt="Besisat Logo">
+    <div class="site-info">
+      <h1>Besisat</h1>
+      <p class="tagline">Türkiye'nin Dijital Hayvan Pazarı</p>
+    </div>
+  </a>
+  <nav id="mainNav">
+    <a href="ilanlar.html">İlanlar</a>
+    <a href="login.html" id="loginLink">Giriş</a>
+    <a href="register.html" id="registerLink">Kayıt</a>
+    <a href="profil.html" id="profileLink">Profil</a>
+    <a class="download-btn" href="#">İndir</a>
+    <button id="logoutBtn" class="btn secondary" style="display: none;">Çıkış Yap</button>
+  </nav>
+</header>
+
+<section class="hero-section">
+  <div class="hero-text">
+    <h1>Türkiye'nin Dijital Hayvan Pazarı</h1>
+    <p>Besi ve kurbanlık alım-satımında güvenilir, hızlı ve kolay çözüm.</p>
+    <a href="register.html" class="btn">Erken Kayıt Ol</a>
+  </div>
+  <div class="hero-image">
+    <img src="images/reklam.png" alt="Holstein İnek Profili">
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature">🔒<br>Güvenli İlan</div>
+  <div class="feature">📞<br>Doğrudan Satıcıya Ulaş</div>
+  <div class="feature">🔍<br>Kolay Filtreleme</div>
+  <div class="feature">📱<br>Mobil Uygulama Desteği</div>
+</section>
+
+<footer>
+  <p>📧 info@besisat.com | 📍 İstanbul, Türkiye</p>
+
+  <!-- Erken erişim banner -->
+  <div class="early-access">
+    <p><strong>Besisat çok yakında App Store ve Google Play’de!</strong></p>
+    <p>Erken erişim için e‑posta adresinizi bırakın:</p>
+    <form>
+      <input type="email" placeholder="E‑posta adresi" required>
+      <button type="submit" class="btn">Kayıt Ol</button>
+    </form>
+  </div>
+
+  <div class="social-icons">
+    <a href="https://facebook.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook sayfasına git" /></a>
+    <a href="https://twitter.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter sayfasına git" /></a>
+    <a href="https://instagram.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733558.png" alt="Instagram sayfasına git" /></a>
+    <a href="https://linkedin.com" target="_blank"><img src="https://cdn-icons-png.flaticon.com/512/733/733561.png" alt="LinkedIn sayfasına git" /></a>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const isLoggedIn = sessionStorage.getItem("loggedIn") === "true";
+
+    document.getElementById("loginLink").style.display = isLoggedIn ? "none" : "inline-block";
+    document.getElementById("registerLink").style.display = isLoggedIn ? "none" : "inline-block";
+    document.getElementById("logoutBtn").style.display = isLoggedIn ? "inline-block" : "none";
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.clear();
+      location.reload();
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İlanlar - Besisat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-area">
+      <img src="images/logo.png" alt="Besisat Logo">
+      <div class="site-info">
+        <h1>Besisat</h1>
+        <p class="tagline">Türkiye'nin Dijital Hayvan Pazarı</p>
+      </div>
+    </a>
+    <nav>
+      <a href="ilanlar.html" class="active">İlanlar</a>
+      <a href="profil.html">Profil</a>
+      <a href="ilan-ekle.html">İlan Ekle</a>
+      <a href="favoriler.html">Favorilerim</a>
+      <button id="logoutBtn" class="btn secondary">Çıkış Yap</button>
+    </nav>
+  </header>
+
+  <main class="form-section">
+    <h2>Mevcut İlanlar</h2>
+
+    <div class="filter-section">
+      <input type="text" id="filterType" placeholder="Hayvan Türü (örn: İnek)" />
+      <select id="filterGender">
+        <option value="">Cinsiyet</option>
+        <option value="Erkek">Erkek</option>
+        <option value="Dişi">Dişi</option>
+      </select>
+      <input type="number" id="filterMaxPrice" placeholder="Maksimum Fiyat (₺)" />
+      <select id="filterCategory">
+        <option value="">Kategori</option>
+        <option value="Büyükbaş">Büyükbaş</option>
+        <option value="Küçükbaş">Küçükbaş</option>
+        <option value="Kanatlı">Kanatlı</option>
+        <option value="Evcil">Evcil</option>
+        <option value="Arıcılık">Arıcılık</option>
+        <option value="Diğer">Diğer</option>
+      </select>
+      <select id="filterBreed">
+        <option value="">Cins</option>
+      </select>
+      <button id="applyFilters" class="btn">Filtrele</button>
+    </div>
+
+    <div id="adList" class="ad-list"></div>
+  </main>
+
+  <footer>
+    <p>📧 info@besisat.com | 📍 İstanbul, Türkiye</p>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("loggedIn") !== "true") {
+        window.location.href = "login.html";
+      }
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        sessionStorage.clear();
+        location.reload();
+      });
+
+      const breedsByCategory = {
+        "Büyükbaş": ["Holstein", "Simmental", "Jersey", "Montbeliard"],
+        "Küçükbaş": ["Kıvırcık", "Merinos", "Sakız", "Karayaka"],
+        "Kanatlı": ["Lohman", "Ataks", "Ligorin", "Brahma"],
+        "Evcil": ["Van Kedisi", "Sarman", "Golden Retriever"],
+        "Arıcılık": ["Anadolu Arısı", "Kafkas Arısı"],
+        "Diğer": ["Deve", "Tavşan", "Hindi"]
+      };
+
+      document.getElementById("filterCategory").addEventListener("change", function () {
+        const selected = this.value;
+        const breedSelect = document.getElementById("filterBreed");
+        breedSelect.innerHTML = `<option value="">Cins</option>`;
+        if (breedsByCategory[selected]) {
+          breedsByCategory[selected].forEach(breed => {
+            const option = document.createElement("option");
+            option.value = breed;
+            option.textContent = breed;
+            breedSelect.appendChild(option);
+          });
+        }
+      });
+
+      const staticAds = [
+        {
+          type: "İnek",
+          category: "Büyükbaş",
+          breed: "Holstein",
+          gender: "Dişi",
+          price: 25000,
+          image: "images/inek1.jpg",
+          title: "Sütlük Holstein Dişi",
+          description: "2 yaşında, günlük 25 litre süt verimi.",
+          age: 24
+        },
+        {
+          type: "Koyun",
+          category: "Küçükbaş",
+          breed: "Kıvırcık",
+          gender: "Erkek",
+          price: 8500,
+          image: "images/koyun1.jpg",
+          title: "Kurbanlık Koyun",
+          description: "1 yaşında, sağlıklı ve besili.",
+          age: 12
+        },
+        {
+          type: "İnek",
+          category: "Büyükbaş",
+          breed: "Simmental",
+          gender: "Erkek",
+          price: 30000,
+          image: "images/inek2.jpg",
+          title: "Besilik Simmental Erkek",
+          description: "3 yaşında, 650 kg ağırlığında.",
+          age: 36
+        }
+      ];
+
+      const storedAds = JSON.parse(localStorage.getItem("ads") || "[]");
+      const ads = [...staticAds, ...storedAds];
+      const adList = document.getElementById("adList");
+
+      function renderAds(list) {
+        adList.innerHTML = "";
+        if (list.length === 0) {
+          adList.innerHTML = "<p>Filtreye uygun ilan bulunamadı.</p>";
+          return;
+        }
+
+        list.forEach((ad, index) => {
+          const card = document.createElement("div");
+          card.className = "ad-card";
+          card.innerHTML = `
+            <img src="${ad.image}" alt="${ad.title || ad.type}" />
+            <h4>${ad.title || ad.type}</h4>
+            <p>${ad.description}</p>
+            <p><strong>Yaş:</strong> ${ad.age} ay</p>
+            <p><strong>Fiyat:</strong> ₺${parseInt(ad.price).toLocaleString()}</p>
+            <p><strong>Kategori:</strong> ${ad.category}</p>
+            <p><strong>Cins:</strong> ${ad.breed}</p>
+            <div class="ad-actions">
+              <button class="btn" onclick="viewDetails(${index})">Detay</button>
+              <button class="btn secondary" onclick='addToFavorites(${JSON.stringify(ad)})'>Favori</button>
+            </div>
+          `;
+          adList.appendChild(card);
+        });
+      }
+
+      window.viewDetails = function(index) {
+        localStorage.setItem("selectedAdIndex", index);
+        window.location.href = "ilan-detay.html";
+      };
+
+      window.addToFavorites = function(ad) {
+        const favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+        favorites.push(ad);
+        localStorage.setItem("favorites", JSON.stringify(favorites));
+        alert("İlan favorilere eklendi!");
+      };
+
+      document.getElementById("applyFilters").addEventListener("click", () => {
+        const type = document.getElementById("filterType").value.trim().toLowerCase();
+        const gender = document.getElementById("filterGender").value;
+        const maxPrice = parseInt(document.getElementById("filterMaxPrice").value);
+        const category = document.getElementById("filterCategory").value;
+        const breed = document.getElementById("filterBreed").value;
+
+        const filtered = ads.filter(ad => {
+          const matchType = type === "" || ad.type.toLowerCase().includes(type);
+          const matchGender = gender === "" || ad.gender === gender;
+          const matchPrice = isNaN(maxPrice) || parseInt(ad.price) <= maxPrice;
+          const matchCategory = category === "" || ad.category === category;
+          const matchBreed = breed === "" || ad.breed === breed;
+          return matchType && matchGender && matchPrice && matchCategory && matchBreed;
+        });
+
+        renderAds(filtered);
+      });
+
+      renderAds(ads);
+    });
+  </script>
+
+</body>
+</html>

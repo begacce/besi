@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İlan Ekle - Besisat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-area">
+      <img src="images/logo.png" alt="Besisat Logo">
+      <div class="site-info">
+        <h1>Besisat</h1>
+        <p class="tagline">Türkiye'nin Dijital Hayvan Pazarı</p>
+      </div>
+    </a>
+    <nav>
+      <a href="ilanlar.html">İlanlar</a>
+      <a href="profil.html">Profil</a>
+      <a href="favoriler.html">Favorilerim</a>
+    </nav>
+  </header>
+
+  <main class="form-section">
+    <h2>Yeni İlan Ekle</h2>
+    <form id="adForm" class="ad-form">
+      <input type="text" id="adType" placeholder="Hayvan Türü (örn: İnek)" required />
+
+      <select id="adCategory" required>
+        <option value="">Kategori Seçin</option>
+        <option value="Büyükbaş">Büyükbaş</option>
+        <option value="Küçükbaş">Küçükbaş</option>
+        <option value="Kanatlı">Kanatlı</option>
+        <option value="Evcil">Evcil</option>
+        <option value="Arıcılık">Arıcılık</option>
+        <option value="Diğer">Diğer</option>
+      </select>
+
+      <select id="adBreed" required>
+        <option value="">Cins Seçin</option>
+      </select>
+
+      <select id="adGender" required>
+        <option value="">Cinsiyet</option>
+        <option value="Erkek">Erkek</option>
+        <option value="Dişi">Dişi</option>
+      </select>
+
+      <input type="number" id="adAge" placeholder="Yaş (ay)" required />
+      <input type="number" id="adPrice" placeholder="Fiyat (₺)" required />
+      <input type="file" id="adImageFile" accept="image/*" required />
+      <textarea id="adDesc" placeholder="Açıklama" required></textarea>
+      <button type="submit" class="btn">İlanı Kaydet</button>
+    </form>
+    <p id="formMessage"></p>
+  </main>
+
+  <footer>
+    <p>📧 info@besisat.com | 📍 İstanbul, Türkiye</p>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("loggedIn") !== "true") {
+        window.location.href = "login.html";
+      }
+
+      const breedsByCategory = {
+        "Büyükbaş": ["Holstein", "Simmental", "Jersey", "Montbeliard"],
+        "Küçükbaş": ["Kıvırcık", "Merinos", "Sakız", "Karayaka"],
+        "Kanatlı": ["Lohman", "Ataks", "Ligorin", "Brahma"],
+        "Evcil": ["Van Kedisi", "Sarman", "Golden Retriever"],
+        "Arıcılık": ["Anadolu Arısı", "Kafkas Arısı"],
+        "Diğer": ["Deve", "Tavşan", "Hindi"]
+      };
+
+      document.getElementById("adCategory").addEventListener("change", function () {
+        const selected = this.value;
+        const breedSelect = document.getElementById("adBreed");
+        breedSelect.innerHTML = `<option value="">Cins Seçin</option>`;
+        if (breedsByCategory[selected]) {
+          breedsByCategory[selected].forEach(breed => {
+            const option = document.createElement("option");
+            option.value = breed;
+            option.textContent = breed;
+            breedSelect.appendChild(option);
+          });
+        }
+      });
+
+      document.getElementById("adForm").addEventListener("submit", e => {
+        e.preventDefault();
+
+        const fileInput = document.getElementById("adImageFile");
+        const file = fileInput.files[0];
+
+        if (!file) {
+          alert("Lütfen bir görsel seçin.");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function () {
+          const imageData = reader.result;
+
+          const ad = {
+            type: document.getElementById("adType").value.trim(),
+            category: document.getElementById("adCategory").value,
+            breed: document.getElementById("adBreed").value,
+            gender: document.getElementById("adGender").value,
+            age: parseInt(document.getElementById("adAge").value),
+            price: parseInt(document.getElementById("adPrice").value),
+            image: imageData,
+            description: document.getElementById("adDesc").value.trim()
+          };
+
+          const ads = JSON.parse(localStorage.getItem("ads") || "[]");
+          ads.push(ad);
+          localStorage.setItem("ads", JSON.stringify(ads));
+
+          document.getElementById("formMessage").textContent = "✅ İlan başarıyla eklendi!";
+          document.getElementById("adForm").reset();
+        };
+
+        reader.readAsDataURL(file);
+      });
+    });
+  </script>
+
+</body>
+</html>

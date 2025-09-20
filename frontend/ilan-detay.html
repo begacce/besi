@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İlan Detayı - Besisat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-area">
+      <img src="images/logo.png" alt="Besisat Logo">
+      <div class="site-info">
+        <h1>Besisat</h1>
+        <p class="tagline">Türkiye'nin Dijital Hayvan Pazarı</p>
+      </div>
+    </a>
+    <nav>
+      <a href="ilanlar.html">İlanlar</a>
+      <a href="profil.html">Profil</a>
+      <a href="ilan-ekle.html">İlan Ekle</a>
+      <a href="favoriler.html">Favorilerim</a>
+    </nav>
+  </header>
+
+  <main class="form-section">
+    <h2>İlan Detayı</h2>
+    <div id="adDetail" class="ad-card"></div>
+  </main>
+
+  <footer>
+    <p>📧 info@besisat.com | 📍 İstanbul, Türkiye</p>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const index = parseInt(localStorage.getItem("selectedAdIndex"));
+      const staticAds = [
+        {
+          type: "İnek",
+          gender: "Dişi",
+          price: 25000,
+          image: "images/inek1.jpg",
+          title: "Sütlük Holstein Dişi",
+          description: "2 yaşında, günlük 25 litre süt verimi.",
+          age: 24
+        },
+        {
+          type: "Koyun",
+          gender: "Erkek",
+          price: 8500,
+          image: "images/koyun1.jpg",
+          title: "Kurbanlık Koyun",
+          description: "1 yaşında, sağlıklı ve besili.",
+          age: 12
+        },
+        {
+          type: "İnek",
+          gender: "Erkek",
+          price: 30000,
+          image: "images/inek2.jpg",
+          title: "Besilik Simmental Erkek",
+          description: "3 yaşında, 650 kg ağırlığında.",
+          age: 36
+        }
+      ];
+
+      const storedAds = JSON.parse(localStorage.getItem("ads") || "[]");
+      const ads = [...staticAds, ...storedAds];
+      const ad = ads[index];
+      const container = document.getElementById("adDetail");
+
+      if (!ad) {
+        container.innerHTML = "<p>İlan bulunamadı.</p>";
+        return;
+      }
+
+      const isUserAd = index >= staticAds.length;
+
+      container.innerHTML = `
+        <img src="${ad.image}" alt="${ad.title || ad.type}" />
+        <h3>${ad.title || ad.type}</h3>
+        <p><strong>Tür:</strong> ${ad.type}</p>
+        <p><strong>Cinsiyet:</strong> ${ad.gender}</p>
+        <p><strong>Yaş:</strong> ${ad.age} ay</p>
+        <p><strong>Fiyat:</strong> ₺${parseInt(ad.price).toLocaleString()}</p>
+        <p><strong>Açıklama:</strong> ${ad.description}</p>
+        <div class="ad-actions" style="margin-top: 20px;">
+          <button class="btn" onclick="addToFavorites()">Favoriye Ekle</button>
+          <button class="btn secondary" onclick="contactSeller()">Satıcıya Ulaş</button>
+          <button class="btn" onclick="openMessageForm()">Mesaj Gönder</button>
+          ${isUserAd ? `
+            <button class="btn danger" onclick="deleteAd(${index})">İlanı Sil</button>
+            <button class="btn" onclick="editAd(${index})">Düzenle</button>
+          ` : ""}
+        </div>
+      `;
+
+      window.addToFavorites = function () {
+        const favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+        favorites.push(ad);
+        localStorage.setItem("favorites", JSON.stringify(favorites));
+        alert("İlan favorilere eklendi!");
+      };
+
+      window.contactSeller = function () {
+        alert("Satıcıya ulaşmak için:\n📞 05xx xxx xx xx\n📧 besisat@hayvanpazari.com");
+      };
+
+      window.openMessageForm = function () {
+        const message = prompt("Satıcıya mesajınızı yazın:");
+        if (message) {
+          const messages = JSON.parse(localStorage.getItem("messages") || "[]");
+          messages.push({
+            adTitle: ad.title || ad.type,
+            message,
+            date: new Date().toLocaleString()
+          });
+          localStorage.setItem("messages", JSON.stringify(messages));
+          alert("Mesaj gönderildi!");
+        }
+      };
+
+      window.deleteAd = function (index) {
+        const userIndex = index - staticAds.length;
+        if (userIndex >= 0) {
+          storedAds.splice(userIndex, 1);
+          localStorage.setItem("ads", JSON.stringify(storedAds));
+          alert("İlan silindi.");
+          window.location.href = "profil.html";
+        } else {
+          alert("Bu ilan silinemez.");
+        }
+      };
+
+      window.editAd = function (index) {
+        localStorage.setItem("editAdIndex", index);
+        window.location.href = "ilan-duzenle.html";
+      };
+    });
+  </script>
+
+</body>
+</html>
